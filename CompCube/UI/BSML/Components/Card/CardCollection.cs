@@ -33,6 +33,8 @@ public class CardCollection : ReactiveComponent
     private State<List<CCBeatmapData>> _data = null!;
     private State<SelectionMode> _interactable = null!;
     private AnimatedState<float> _marginSize = null!;
+    
+    private bool _isCardSelected = false;
 
     private List<Card> _cards = new();
     
@@ -46,7 +48,13 @@ public class CardCollection : ReactiveComponent
         return new Background()
         {
             Do = x => x.WithPointerEvents(onEnter: _ => _marginSize.TargetValue = 4f,
-                                                    onLeave: _ => _marginSize.TargetValue = -5f),
+                                                    onLeave: _ =>
+                                                    {
+                                                        if (_isCardSelected)
+                                                            return;
+                                                        
+                                                        _marginSize.TargetValue = -5f;
+                                                    }),
             
             Sprite = BeatSaberResources.Sprites.rectangle,
             Color = Color.clear,
@@ -72,6 +80,8 @@ public class CardCollection : ReactiveComponent
                     
                     OnSelectedItemsChanged = x =>
                     {
+                        _isCardSelected = x.Count >= 1;
+                        
                         _cards.Where(y => !x.Any(j => j == y.BeatmapData!)).ForEach(y => y.CardFloatHeight = 0f);
                         
                         OnCardSelectionWasChanged?.Invoke(x.FirstOrDefault());
