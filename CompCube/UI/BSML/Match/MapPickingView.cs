@@ -142,23 +142,27 @@ public class MapPickingView : ReactiveComponent
                                     sEnabled = _currentState.Map(x => x is State.Discard),
                                     FlexItem =
                                     {
-                                        Size = new YogaVector(26, 7)
-                                    },
-                                    OnClick = () => OnDiscardButtonPressed?.Invoke()
-                                },
-                                new BsTextButton()
-                                { 
-                                    Text = "Hold",
-                                    sEnabled = _currentState.Map(x => x is State.Discard),
-                                    FlexItem =
-                                    {
-                                        Size = new YogaVector(26, 7)
+                                        // PositionType = PositionType.Absolute,   
+                                        
+                                        Size = new YogaVector(12.5f, 7),
+                                        sPosition = _activeBeatmap.Map(x =>
+                                        {
+                                            if (x is null)
+                                                return new YogaFrame();
+
+                                            return new YogaFrame(2.5f, (_beatmapList.Value.FindIndex(x) - 2) * 17.5f);
+                                        })
                                     },
                                     
-                                    OnClick = () => OnHoldButtonPressed?.Invoke()
-                                }
+                                    ContentTransform =
+                                    {
+                                        localPosition = new Vector3(0, 0, -10f)
+                                    },
+                                    
+                                    OnClick = () => OnDiscardButtonPressed?.Invoke()
+                                },
                             }
-                        }
+                        },
                     }
                 }.With(x =>
                 {
@@ -190,6 +194,18 @@ public class MapPickingView : ReactiveComponent
                             },
                             sData = _beatmapList.Map(x => x.ToList())
                         }.Bind(ref collection),
+                        
+                        new BsTextButton()
+                        { 
+                            Text = "Hold",
+                            sEnabled = _currentState.Map(x => x is State.Discard),
+                            FlexItem =
+                            {
+                                Size = new YogaVector(26, 7)
+                            },
+                                    
+                            OnClick = () => OnHoldButtonPressed?.Invoke()
+                        }
                     }
                 }
             }
