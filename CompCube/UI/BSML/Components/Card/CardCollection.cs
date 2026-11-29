@@ -68,7 +68,11 @@ public class CardCollection : ReactiveComponent
 
                     sSelectionMode = _interactable.Map(x => x),
                     
-                    OnSelectedItemsChanged = x => OnCardSelectionWasChanged?.Invoke(x.FirstOrDefault()),
+                    OnSelectedItemsChanged = x =>
+                    {
+                        
+                        OnCardSelectionWasChanged?.Invoke(x.FirstOrDefault());
+                    },
 
                     sItems = _data.Map(x => x),
 
@@ -79,7 +83,11 @@ public class CardCollection : ReactiveComponent
                             sMargin = _marginSize.Map(x => new YogaFrame(0, Math.Min(0f, x)))
                         },
                         
-                        OnSelect = _ => context.Selected = !context.Selected,
+                        OnSelect = card =>
+                        {
+                            card.CardFloatHeight = context.Selected ? 0f : -10f;
+                            context.Selected = !context.Selected;
+                        },
                         
                         // fuck
                         sImage = context.Map(x => TextureHelpers.LoadSpriteFromBeatmapFileLocationFresh(x.Item.GetBeatmapLevel()!)),
