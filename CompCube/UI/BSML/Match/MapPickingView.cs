@@ -54,6 +54,10 @@ public class MapPickingView : ReactiveComponent
         _beatmapList = Remember(new CCBeatmapData[]{});
 
         _currentState = Remember(State.Discard);
+        
+        CardCollection collection = null!;
+        
+        _currentState.AddCallback(_ => collection?.DeselectAll());
 
         var songDetailViewDimState = RememberAnimated(0f, 100.ms);
 
@@ -172,7 +176,7 @@ public class MapPickingView : ReactiveComponent
                                 OnBeatmapSelected?.Invoke(beatmap);
                             },
                             sData = _beatmapList.Map(x => x.ToList())
-                        },
+                        }.Bind(ref collection),
                     }
                 }
             }
