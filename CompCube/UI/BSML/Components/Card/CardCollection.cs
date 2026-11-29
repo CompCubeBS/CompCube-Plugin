@@ -33,6 +33,8 @@ public class CardCollection : ReactiveComponent
     private State<List<CCBeatmapData>> _data = null!;
     private State<SelectionMode> _interactable = null!;
     private AnimatedState<float> _marginSize = null!;
+
+    private List<Card> _cards = new();
     
     protected override GameObject Construct()
     {
@@ -70,30 +72,43 @@ public class CardCollection : ReactiveComponent
                     
                     OnSelectedItemsChanged = x =>
                     {
+                        _cards.Where(y => !x.Any(j => j == y.BeatmapData!)).ForEach(y => y.CardFloatHeight = 0f);
                         
                         OnCardSelectionWasChanged?.Invoke(x.FirstOrDefault());
                     },
 
                     sItems = _data.Map(x => x),
 
-                    ConstructCell = context => new Card()
+                    ConstructCell = context =>
                     {
-                        FlexItem =
+                        var card = new Card()
                         {
-                            sMargin = _marginSize.Map(x => new YogaFrame(0, Math.Min(0f, x)))
-                        },
+                            FlexItem =
+                            {
+                                sMargin = _marginSize.Map(x => new YogaFrame(0, Math.Min(0f, x)))
+                            },
+
+                            OnSelect = card =>
+                            {
+                                card.CardFloatHeight = context.Selected ? 0f : -10f;
+                                context.Selected = !context.Selected;
+                            },
+                            
+                            BeatmapData = context.Item, 
+
+                            // fuck
+                            sImage = context.Map(x =>
+                                TextureHelpers.LoadSpriteFromBeatmapFileLocationFresh(x.Item.GetBeatmapLevel()!)),
+                            sText = context.Map(x => x.Item.MapCategory.ToString()),
+                            sColor = context.Map(x => x.Item.MapCategory.GetColorFromCategory()),
+                            Interactable = true,
+                        };
                         
-                        OnSelect = card =>
-                        {
-                            card.CardFloatHeight = context.Selected ? 0f : -10f;
-                            context.Selected = !context.Selected;
-                        },
+                        _cards.Add(card);
                         
-                        // fuck
-                        sImage = context.Map(x => TextureHelpers.LoadSpriteFromBeatmapFileLocationFresh(x.Item.GetBeatmapLevel()!)),
-                        sText = context.Map(x => x.Item.MapCategory.ToString()),
-                        sColor = context.Map(x => x.Item.MapCategory.GetColorFromCategory()),
-                        Interactable = true,
+                        // Plugin.Log.Info(_cards.Count.ToString());
+
+                        return card;
                     }
                 }
             }
