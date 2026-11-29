@@ -9,7 +9,11 @@ using CompCube.UI.BSML.Modal;
 using CompCube.UI.Sound;
 using HMUI;
 using Reactive;
+using Reactive.BeatSaber;
+using Reactive.BeatSaber.Components;
+using Reactive.Yoga;
 using SiraUtil.Logging;
+using TMPro;
 using UnityEngine;
 using Zenject;
 
@@ -28,6 +32,7 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
     [Inject] private readonly SiraLog _siraLog = null!;
     
     private MapPickingView _mapPickingView = null!;
+    private ExplinationLabel _explinationLabel = null!;
 
     private bool _isShowingFinalCards = false;
 
@@ -36,6 +41,7 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
     private void Awake()
     {
         new MapPickingView().Bind(ref _mapPickingView).Use(transform);
+        new ExplinationLabel().Bind(ref _explinationLabel).Use(transform);
 
         _mapPickingView.OnBeatmapSelected = (beatmap) =>
         {
@@ -46,7 +52,7 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
             }
             
             _soundEffectManager.PlayBeatmapLevelPreview(beatmap.GetBeatmapLevel()!);
-            _mapPickingView.ActiveBeatmap = beatmap;
+            SetBeatmap(beatmap);
             _mapPickingView.Beatmaps = _matchBeatmapManager.AvailablePicks.ToArray();
             OnBeatmapCardSelected?.Invoke(beatmap);
         };
@@ -57,14 +63,14 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
                 return;
             
             _matchBeatmapManager.DiscardMap(_mapPickingView.ActiveBeatmap);
-            _mapPickingView.ActiveBeatmap = null;
+            SetBeatmap(null);
             _mapPickingView.Beatmaps = _matchBeatmapManager.AvailablePicks.ToArray();
         };
 
         _mapPickingView.OnHoldButtonPressed = () =>
         {
             _matchBeatmapManager.SkipDiscardingMaps();
-            _mapPickingView.CurrentState = State.PostDiscard;
+            SetStates(State.PostDiscard);
             _mapPickingView.Beatmaps = _matchBeatmapManager.AvailablePicks.ToArray();
 
             _bottomScreenMatchStateViewController.Timer = null;
@@ -77,6 +83,25 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
         };
     }
 
+    private void SetStates(State state)
+    {
+        _explinationLabel.State = state;
+        _mapPickingView.CurrentState = state;
+    }
+
+    private void SetBeatmap(CCBeatmapData? beatmap)
+    {
+        if (beatmap is null)
+        {
+            _explinationLabel.Show = true;
+            _mapPickingView.ActiveBeatmap = null;
+            return;
+        }
+
+        _explinationLabel.Show = false;
+        _mapPickingView.ActiveBeatmap = beatmap;
+    }
+
     public void Initialize()
     {
         _serverListener.OnMatchCreated += HandleMatchCreated;
@@ -86,7 +111,7 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
 
     private void HandleCardsUpdated(UpdateCardsPacket packet)
     {
-        _mapPickingView.ActiveBeatmap = null;
+        SetBeatmap(null);
         
         _isShowingFinalCards = true;
         _bottomScreenMatchStateViewController.Timer = null;
@@ -97,6 +122,8 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
             {
                 _mapPickingView.Beatmaps = packet.Maps;
                 
+                SetStates(State.PostDiscard);
+                
                 _bottomScreenMatchStateViewController.Timer = new(TimeSpan.FromSeconds(5), "Discard Phase", () =>
                 {
                     _isShowingFinalCards = false;
@@ -106,7 +133,7 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
 
     private void HandlePickPhaseStarted(StartPickPhasePacket packet)
     {
-        _mapPickingView.ActiveBeatmap = null;
+        SetBeatmap(null);
         
         _coroutineStarter.Run(Yeah());
         return;
@@ -119,10 +146,10 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
             
             PhasePopupModal.CreateOnTransform(transform, "Pick Phase", $"{(packet.IsOwnPick ? _matchStateManager.Self : _matchStateManager.Opponent).GetFormattedUserName()}'s Pick");
         
-            _mapPickingView.CurrentState = packet.IsOwnPick ? State.Pick : State.OtherPlayerPick;
+            SetStates(packet.IsOwnPick ? State.Pick : State.OtherPlayerPick);
         
             _mapPickingView.Beatmaps = packet.AvailableMaps;
-            _mapPickingView.ActiveBeatmap = null;
+            SetBeatmap(null);
             
             var user = _matchStateManager.Self;
 
@@ -145,8 +172,8 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
         {
             yield return new WaitUntil(() => _mapPickingView != null);
 
-            _mapPickingView.ActiveBeatmap = null;
-            _mapPickingView.CurrentState = State.Discard;
+            SetBeatmap(null);
+            SetStates(State.Discard);
             
             DownloadingBeatmapsModal.CreateOnTransformAndDownloadBeatmaps(transform,
                 packet.InitialMaps.Select(i => i.Hash).ToArray(),
@@ -175,4 +202,66 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
         Pick,
         OtherPlayerPick
     }
+}
+
+internal class ExplinationLabel() : ReactiveComponent
+{
+    private State<MapPickingViewController.State> _state = null!;
+    
+    private State<bool> _enabled = null!;
+
+    public bool Show
+    {
+        get => _enabled.Value;
+        set => _enabled.Value = value;
+    }
+
+    public MapPickingViewController.State State
+    {
+        get => _state.Value;
+        set => _state.Value = value;
+    }
+
+    protected override GameObject Construct()
+    {
+        _state = Remember(MapPickingViewController.State.Discard);
+        _enabled = Remember(true);
+
+        return new Layout()
+        {
+            FlexController =
+            {
+                FlexDirection = FlexDirection.Column,
+                AlignContent = Align.Center,
+                AlignItems = Align.Center,
+                JustifyContent = Justify.Center,
+            },
+            
+            Children =
+            {
+                new Label()
+                {
+                    FlexItem =
+                    {
+                        Position = new YogaFrame(-20, 0)
+                    },
+                    
+                    sEnabled = _enabled.Map(x => x),
+                    sText = _state.Map(GetTextFromState),
+                    Alignment = TextAlignmentOptions.Midline,
+                    FontStyle = FontStyles.Italic,
+                    Color = BeatSaberStyle.TextColor
+                }
+            }
+        }.Use();
+    }
+    
+    private string GetTextFromState(MapPickingViewController.State state) => state switch
+    {
+        MapPickingViewController.State.Discard => "Discard up to two maps you do not want to play!",
+        MapPickingViewController.State.PostDiscard => "These are your cards for this match!\nWhen it's your turn, you can pick a card to go head-to-head against your opponent",
+        MapPickingViewController.State.Pick => "Pick a card to play head-to-head against your opponent",
+        MapPickingViewController.State.OtherPlayerPick => "Waiting for opponent to pick a card...",
+        _ => "!Not defined!"
+    };
 }
