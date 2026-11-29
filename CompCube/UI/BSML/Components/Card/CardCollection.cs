@@ -37,6 +37,13 @@ public class CardCollection : ReactiveComponent
     private bool _isCardSelected = false;
 
     private List<Card> _cards = new();
+
+    private Repeater<CCBeatmapData, Card> _repeater = null!;
+
+    public void DeselectAll()
+    {
+        _repeater.SelectedItems = [];
+    }
     
     protected override GameObject Construct()
     {
@@ -120,7 +127,7 @@ public class CardCollection : ReactiveComponent
 
                         return card;
                     }
-                }
+                }.Bind(ref _repeater)
             }
         }.Use();
     }
