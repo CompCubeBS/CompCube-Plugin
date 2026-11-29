@@ -20,6 +20,8 @@ namespace CompCube.UI.BSML.Components.Card;
 public class Card : ReactiveComponent
 {
     private const float ScaleModifier = 2.5f;
+
+    public CCBeatmapData? BeatmapData { get; set; }
     
     public Sprite Image
     {
