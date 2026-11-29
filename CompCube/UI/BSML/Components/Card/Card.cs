@@ -48,6 +48,12 @@ public class Card : ReactiveComponent
     public Action<Card>? OnEnter { get; set; } = null;
     public Action<Card>? OnExit { get; set; } = null;
     public Action<Card>? OnSelect { get; set; } = null;
+
+    public float CardFloatHeight
+    {
+        get => _cardFloatAnimationState.Value;
+        set => _cardFloatAnimationState.TargetValue = value;
+    }
     
 
     private State<string> _text = null!;
@@ -82,6 +88,24 @@ public class Card : ReactiveComponent
             {
                 Size = new YogaVector(5 * ScaleModifier, 7 * ScaleModifier),
                 MaxSize = new YogaVector(5 * ScaleModifier, 7 * ScaleModifier)
+            },
+            
+            ContentTransform =
+            {
+                slocalPosition = _cardFloatAnimationState.Map(x =>
+                {
+                    // all working code is good code
+                    try
+                    {
+                        var position = ContentTransform.localPosition;
+
+                        return new Vector3(position.x, position.y, x);
+                    }
+                    catch
+                    {
+                        return Vector3.zero;
+                    }
+                })
             },
             
             Sprite = BeatSaberResources.Sprites.background,
