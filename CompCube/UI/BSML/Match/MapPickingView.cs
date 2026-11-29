@@ -173,26 +173,9 @@ public class MapPickingView : ReactiveComponent
                             },
                             sData = _beatmapList.Map(x => x.ToList())
                         },
-                        
-                        new Label()
-                        {
-                            sText = _currentState.Map(GetTextFromState),
-                            Alignment = TextAlignmentOptions.Midline,
-                            FontStyle = FontStyles.Italic,
-                            Color = BeatSaberStyle.TextColor
-                        }
                     }
                 }
             }
         }.Use();
     }
-
-    private string GetTextFromState(State state) => state switch
-    {
-        State.Discard => "Discard up to two maps you do not want to play!",
-        State.PostDiscard => "These are your cards for this match!\nWhen it's your turn, you can pick a card to go head-to-head against your opponent",
-        State.Pick => "Pick a card to play head-to-head against your opponent",
-        State.OtherPlayerPick => "Waiting for opponent to pick a card...",
-        _ => "!Not defined!"
-    };
 }
