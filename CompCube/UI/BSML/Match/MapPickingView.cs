@@ -108,8 +108,21 @@ public class MapPickingView : ReactiveComponent
                             Text = "Play!",
                             FlexItem =
                             {
-                                Size = new YogaVector(26, 7)
+                                Size = new YogaVector(12.5f, 7),
+                                sPosition = _activeBeatmap.Map(x =>
+                                {
+                                    if (x is null)
+                                        return new YogaFrame();
+
+                                    return new YogaFrame(2.5f, (_beatmapList.Value.FindIndex(x) - 2) * 17.5f);
+                                })
                             },
+                            
+                            ContentTransform =
+                            {
+                                localPosition = new Vector3(0, 0, -10f)
+                            },
+                            
                             OnClick = () => OnPickButtonPressed?.Invoke()
                         },
                         new Layout()
