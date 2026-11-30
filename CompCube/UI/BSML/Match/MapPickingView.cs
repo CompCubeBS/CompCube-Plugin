@@ -192,7 +192,7 @@ public class MapPickingView : ReactiveComponent
                                 _activeBeatmap.Value = beatmap;
                                 OnBeatmapSelected?.Invoke(beatmap);
                             },
-                            sData = _beatmapList.Map(x => x.ToList())
+                            sData = _beatmapList.Map(x => x)
                         }.Bind(ref collection),
                         
                         new BsTextButton()
