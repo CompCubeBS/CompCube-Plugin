@@ -40,9 +40,9 @@ public class MapPickingView : ReactiveComponent
 
     private State<State> _currentState = null!;
     
-    public Action? OnPickButtonPressed { get; set; }
+    public Action<CCBeatmapData>? OnPickButtonPressed { get; set; }
     
-    public Action? OnDiscardButtonPressed { get; set; }
+    public Action<CCBeatmapData>? OnDiscardButtonPressed { get; set; }
     
     public Action? OnHoldButtonPressed { get; set; }
     
@@ -100,69 +100,6 @@ public class MapPickingView : ReactiveComponent
                             }),
                             WithinLayoutIfDisabled = true
                         },
-                        
-                        new BsPrimaryTextButton()
-                        {
-                            sInteractable = _currentState.Map(x => x is State.Pick),
-                            sEnabled = _currentState.Map(x => x is State.Pick or State.OtherPlayerPick),
-                            Text = "Play!",
-                            FlexItem =
-                            {
-                                Size = new YogaVector(12.5f, 7),
-                                sPosition = _activeBeatmap.Map(x =>
-                                {
-                                    if (x is null)
-                                        return new YogaFrame();
-
-                                    return new YogaFrame(2.5f, (_beatmapList.Value.FindIndex(x) - 2) * 17.5f);
-                                })
-                            },
-                            
-                            ContentTransform =
-                            {
-                                localPosition = new Vector3(0, 0, -10f)
-                            },
-                            
-                            OnClick = () => OnPickButtonPressed?.Invoke()
-                        },
-                        new Layout()
-                        {
-                            FlexController =
-                            {
-                                FlexDirection = FlexDirection.Row,
-                            },
-                            
-                            sEnabled = _currentState.Map(x => x is State.Discard),
-                            
-                            Children =
-                            {
-                                new BsTextButton()
-                                { 
-                                    Text = "Discard!",
-                                    sEnabled = _currentState.Map(x => x is State.Discard),
-                                    FlexItem =
-                                    {
-                                        // PositionType = PositionType.Absolute,   
-                                        
-                                        Size = new YogaVector(12.5f, 7),
-                                        sPosition = _activeBeatmap.Map(x =>
-                                        {
-                                            if (x is null)
-                                                return new YogaFrame();
-
-                                            return new YogaFrame(2.5f, (_beatmapList.Value.FindIndex(x) - 2) * 17.5f);
-                                        })
-                                    },
-                                    
-                                    ContentTransform =
-                                    {
-                                        localPosition = new Vector3(0, 0, -10f)
-                                    },
-                                    
-                                    OnClick = () => OnDiscardButtonPressed?.Invoke()
-                                },
-                            }
-                        },
                     }
                 }.With(x =>
                 {
@@ -192,7 +129,13 @@ public class MapPickingView : ReactiveComponent
                                 _activeBeatmap.Value = beatmap;
                                 OnBeatmapSelected?.Invoke(beatmap);
                             },
-                            sData = _beatmapList.Map(x => x)
+                            
+                            OnDiscardButtonPressedCallback = (beatmap) => OnDiscardButtonPressed?.Invoke(beatmap),
+                            OnPlayButtonPressedCallback = (beatmap) => OnPickButtonPressed?.Invoke(beatmap),
+                            
+                            sData = _beatmapList.Map(x => x),
+                            
+                            sState = _currentState.Map(x => x),
                         }.Bind(ref collection),
                         
                         new BsTextButton()

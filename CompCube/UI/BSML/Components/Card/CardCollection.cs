@@ -30,6 +30,14 @@ public class CardCollection : ReactiveComponent
 
     private Repeater<CCBeatmapData, Card> _repeater = null!;
 
+    public MapPickingViewController.State State
+    {
+        get => _state.Value;
+        set => _state.Value = value;
+    }
+
+    private State<MapPickingViewController.State> _state = null!;
+
     public Action<CCBeatmapData?>? OnCardSelectionWasChanged { get; set; } = null;
 
     private Card[] Cards
@@ -42,15 +50,26 @@ public class CardCollection : ReactiveComponent
         }
     }
 
-    public void DeselectAll()
+    public Action<CCBeatmapData>? OnPlayButtonPressedCallback { get; set; } = null;
+    public Action<CCBeatmapData>? OnDiscardButtonPressedCallback { get; set; } = null;
+
+    public void DeselectAll(Card? filter = null)
     {
-        Cards.ForEach(i => i.IsSelected = false);
+        Cards.Where(i =>
+        {
+            if (filter is null)
+                return true;
+            
+            return i != filter;
+        }).ForEach(i => i.IsSelected = false);
     }
     
     protected override GameObject Construct()
     {
         _data = Remember(Array.Empty<CCBeatmapData>());
         _marginSize = RememberAnimated(-5f, 400.ms, AnimationCurve.EaseInOutCubic);
+
+        _state = Remember(MapPickingViewController.State.Discard);
         
         return new Background()
         {
@@ -96,7 +115,7 @@ public class CardCollection : ReactiveComponent
                                 sMargin = _marginSize.Map(x => new YogaFrame(0, Math.Min(0f, x)))
                             },
                             
-                            BeatmapData = context.Item,
+                            sBeatmapData = context.Map(x => x.Item),
                             sImage = context.Map(x => TextureHelpers.LoadSpriteFromBeatmapFileLocationFresh(x.Item.GetBeatmapLevel()!)),
                             sColor = context.Map(x => x.Item.MapCategory.GetColorFromCategory()),
                             Interactable = true,
@@ -104,15 +123,25 @@ public class CardCollection : ReactiveComponent
                             
                             OnSelect = (card) =>
                             {
-                                DeselectAll();
+                                DeselectAll(card);
                                 
-                                card.IsSelected = true;
+                                card.IsSelected = !card.IsSelected;
+
+                                OnCardSelectionWasChanged?.Invoke(card.IsSelected ? card.BeatmapData : null);
                             },
                             
-                            State = MapPickingViewController.State.Discard,
+                            sState = _state.Map(x => x),
                             IsSelected = false,
-                            OnDiscardButtonPressedCallback = null,
-                            OnPlayButtonPressedCallback = null
+                            OnDiscardButtonPressedCallback = (beatmap) =>
+                            {
+                                DeselectAll();
+                                OnDiscardButtonPressedCallback?.Invoke(beatmap);
+                            },
+                            OnPlayButtonPressedCallback = (beatmap) =>
+                            {
+                                DeselectAll();
+                                OnPlayButtonPressedCallback?.Invoke(beatmap);
+                            }
                         };
 
                         return card;

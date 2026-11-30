@@ -57,12 +57,12 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
             OnBeatmapCardSelected?.Invoke(beatmap);
         };
         
-        _mapPickingView.OnDiscardButtonPressed = () =>
+        _mapPickingView.OnDiscardButtonPressed = (beatmap) =>
         {
             if (_mapPickingView.ActiveBeatmap is null)
                 return;
             
-            _matchBeatmapManager.DiscardMap(_mapPickingView.ActiveBeatmap);
+            _matchBeatmapManager.DiscardMap(beatmap);
             SetBeatmap(null);
             _mapPickingView.Beatmaps = _matchBeatmapManager.AvailablePicks.ToArray();
         };
@@ -76,10 +76,10 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
             _bottomScreenMatchStateViewController.Timer = null;
         };
 
-        _mapPickingView.OnPickButtonPressed = () =>
+        _mapPickingView.OnPickButtonPressed = (beatmap) =>
         {
             _bottomScreenMatchStateViewController.Timer = null;
-            _matchBeatmapManager.SelectBeatmap(_mapPickingView.ActiveBeatmap!);
+            _matchBeatmapManager.SelectBeatmap(beatmap);
         };
     }
 
