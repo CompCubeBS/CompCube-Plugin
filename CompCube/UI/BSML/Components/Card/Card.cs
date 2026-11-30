@@ -97,6 +97,8 @@ public class Card : ReactiveComponent
         _cardFloatAnimationState = RememberAnimated(0f, 250.ms, AnimationCurve.EaseOutBack);
 
         _isSelected = Remember(false);
+
+        _isSelected.AddCallback(x => _cardFloatAnimationState.TargetValue = x ? 0f : 10f);
         
         var shouldShowDiscardButton = RememberDerived(_isSelected, _state, (selected, state) => selected && state is MapPickingViewController.State.Discard);
 
@@ -181,7 +183,13 @@ public class Card : ReactiveComponent
                         onLeave: _ => OnExit?.Invoke(this),
                         onDown: _ =>
                         {
-                            IsSelected = !_isSelected;
+                            IsSelected = !IsSelected;
+
+                            if (IsSelected)
+                            {
+                                
+                            }
+                            
                             OnSelect?.Invoke(this);
                         }),
 
