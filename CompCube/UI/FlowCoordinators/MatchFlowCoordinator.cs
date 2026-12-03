@@ -91,6 +91,9 @@ public class MatchFlowCoordinator : FlowCoordinator
 
     private void HandleMatchResults(MatchFinishedPacket packet)
     {
+        if (packet.Won)
+            _fireworksManager.StartFireworks();
+        
         this.ReplaceViewControllerSynchronously(_matchResultsViewController);
         SetBottomScreenViewController(null, ViewController.AnimationType.Out);
         SetLeftScreenViewController(null, ViewController.AnimationType.Out);
@@ -104,6 +107,10 @@ public class MatchFlowCoordinator : FlowCoordinator
 
     private void HandleRoundResults(RoundResultsPacket packet)
     {
+        if ((packet.RedScore.Points > packet.BlueScore.Points && _matchStateManager.IsRedTeam) || 
+            (packet.RedScore.Points < packet.BlueScore.Points && !_matchStateManager.IsRedTeam))
+            _soundEffectManager.PlayWinningMusic();
+        
         this.ReplaceViewControllerSynchronously(_roundResultsViewController);
     }
 
@@ -163,6 +170,8 @@ public class MatchFlowCoordinator : FlowCoordinator
 
     protected override void DidDeactivate(bool removedFromHierarchy, bool screenSystemDisabling)
     {
+        _fireworksManager.StopFireworks();
+        
         _mapPickingViewController.OnBeatmapCardSelected -= ShowLeaderboardOrHide;
         
         _serverListener.OnPlayerSelectedMap -= HandlePlayerSelectedMap;
