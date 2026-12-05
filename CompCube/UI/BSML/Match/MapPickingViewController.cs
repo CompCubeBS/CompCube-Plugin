@@ -174,18 +174,24 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
 
             SetBeatmap(null);
             SetStates(State.Discard);
+
+            var canContinue = false;
             
             DownloadingBeatmapsModal.CreateOnTransformAndDownloadBeatmaps(transform,
                 packet.InitialMaps.Select(i => i.Hash).ToArray(),
+                () => canContinue = true);
+            
+            _bottomScreenMatchStateViewController.Timer = new(TimeSpan.FromSeconds(30), "Discard Phase",
                 () =>
                 {
-                    _bottomScreenMatchStateViewController.Timer = new(TimeSpan.FromSeconds(30), "Discard Phase",
-                        () =>
-                        {
-                            _matchBeatmapManager.SkipDiscardingMaps();
-                        });
-                    _mapPickingView.Beatmaps = packet.InitialMaps;
+                    _matchBeatmapManager.SkipDiscardingMaps();
                 });
+            
+            _mapPickingView.Beatmaps = packet.InitialMaps;
+            
+            yield return new WaitUntil(() => isActivated && !isInTransition);
+            
+            PhasePopupModal.CreateOnTransform(transform, "Discard Phase!");
         }
     }
 

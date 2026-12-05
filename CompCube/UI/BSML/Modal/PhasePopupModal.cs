@@ -52,9 +52,6 @@ public class PhasePopupModal : ReactiveComponent
                 AlignItems = Align.Center,
                 JustifyContent = Justify.Center,
             },
-            
-            OpenAnimation = new Animation<IReactiveComponent>(AnimationTracks.Fade(1f, 1f) + AnimationTracks.Scale(1f, 1f), 0.ms),
-            CloseAnimation = new Animation<IReactiveComponent>(AnimationTracks.Fade(1f, 0f) + AnimationTracks.Scale(Vector3.one, new Vector3(.7f, .7f, 1f)), 200.ms, AnimationCurve.EaseOutCubic),
 
             Children =
             {
