@@ -181,6 +181,8 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
                 packet.InitialMaps.Select(i => i.Hash).ToArray(),
                 () => canContinue = true);
             
+            yield return new WaitUntil(() => canContinue);
+            
             _bottomScreenMatchStateViewController.Timer = new(TimeSpan.FromSeconds(30), "Discard Phase",
                 () =>
                 {
