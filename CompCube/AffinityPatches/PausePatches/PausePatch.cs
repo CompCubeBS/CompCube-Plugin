@@ -16,7 +16,11 @@ namespace CompCube.AffinityPatches.PausePatches
             if (_levelStartUnpauseController.StillInStartingPauseMenu)
                 return true;
 
+#if BS_1_39_1
+            if (!__instance._paused)
+#else
             if (__instance._paused == PauseController.PauseState.Playing)
+#endif
                 __instance._pauseMenuManager.ShowMenu();
             else
                 __instance._pauseMenuManager.ContinueButtonPressed();
