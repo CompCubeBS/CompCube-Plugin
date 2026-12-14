@@ -40,9 +40,9 @@ public class MapPickingView : ReactiveComponent
 
     private State<State> _currentState = null!;
     
-    public Action? OnPickButtonPressed { get; set; }
+    public Action<CCBeatmapData>? OnPickButtonPressed { get; set; }
     
-    public Action? OnDiscardButtonPressed { get; set; }
+    public Action<CCBeatmapData>? OnDiscardButtonPressed { get; set; }
     
     public Action? OnHoldButtonPressed { get; set; }
     
@@ -54,6 +54,10 @@ public class MapPickingView : ReactiveComponent
         _beatmapList = Remember(new CCBeatmapData[]{});
 
         _currentState = Remember(State.Discard);
+        
+        CardCollection collection = null!;
+        
+        _currentState.AddCallback(_ => collection?.DeselectAll());
 
         var songDetailViewDimState = RememberAnimated(0f, 100.ms);
 
@@ -96,52 +100,6 @@ public class MapPickingView : ReactiveComponent
                             }),
                             WithinLayoutIfDisabled = true
                         },
-                        
-                        new BsPrimaryTextButton()
-                        {
-                            sInteractable = _currentState.Map(x => x is State.Pick),
-                            sEnabled = _currentState.Map(x => x is State.Pick or State.OtherPlayerPick),
-                            Text = "Play!",
-                            FlexItem =
-                            {
-                                Size = new YogaVector(26, 7)
-                            },
-                            OnClick = () => OnPickButtonPressed?.Invoke()
-                        },
-                        new Layout()
-                        {
-                            FlexController =
-                            {
-                                FlexDirection = FlexDirection.Row,
-                            },
-                            
-                            sEnabled = _currentState.Map(x => x is State.Discard),
-                            
-                            Children =
-                            {
-                                new BsTextButton()
-                                { 
-                                    Text = "Discard!",
-                                    sEnabled = _currentState.Map(x => x is State.Discard),
-                                    FlexItem =
-                                    {
-                                        Size = new YogaVector(26, 7)
-                                    },
-                                    OnClick = () => OnDiscardButtonPressed?.Invoke()
-                                },
-                                new BsTextButton()
-                                { 
-                                    Text = "Hold",
-                                    sEnabled = _currentState.Map(x => x is State.Discard),
-                                    FlexItem =
-                                    {
-                                        Size = new YogaVector(26, 7)
-                                    },
-                                    
-                                    OnClick = () => OnHoldButtonPressed?.Invoke()
-                                }
-                            }
-                        }
                     }
                 }.With(x =>
                 {
@@ -171,28 +129,29 @@ public class MapPickingView : ReactiveComponent
                                 _activeBeatmap.Value = beatmap;
                                 OnBeatmapSelected?.Invoke(beatmap);
                             },
-                            sData = _beatmapList.Map(x => x.ToList())
-                        },
+                            
+                            OnDiscardButtonPressedCallback = (beatmap) => OnDiscardButtonPressed?.Invoke(beatmap),
+                            OnPlayButtonPressedCallback = (beatmap) => OnPickButtonPressed?.Invoke(beatmap),
+                            
+                            sData = _beatmapList.Map(x => x),
+                            
+                            sState = _currentState.Map(x => x),
+                        }.Bind(ref collection),
                         
-                        new Label()
-                        {
-                            sText = _currentState.Map(GetTextFromState),
-                            Alignment = TextAlignmentOptions.Midline,
-                            FontStyle = FontStyles.Italic,
-                            Color = BeatSaberStyle.TextColor
+                        new BsTextButton()
+                        { 
+                            Text = "Hold",
+                            sEnabled = _currentState.Map(x => x is State.Discard),
+                            FlexItem =
+                            {
+                                Size = new YogaVector(26, 7)
+                            },
+                                    
+                            OnClick = () => OnHoldButtonPressed?.Invoke()
                         }
                     }
                 }
             }
         }.Use();
     }
-
-    private string GetTextFromState(State state) => state switch
-    {
-        State.Discard => "Discard up to two maps you do not want to play!",
-        State.PostDiscard => "These are your cards for this match!\nWhen it's your turn, you can pick a card to go head-to-head against your opponent",
-        State.Pick => "Pick a card to play head-to-head against your opponent",
-        State.OtherPlayerPick => "Waiting for opponent to pick a card...",
-        _ => "!Not defined!"
-    };
 }

@@ -4,12 +4,14 @@ using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.ViewControllers;
 using CompCube_Models.Models.Map;
 using CompCube_Models.Models.Packets.ServerPackets;
+using CompCube_Server.Models.CompCube_Models.Models.Packets.UserPackets;
 using CompCube.Configuration;
 using CompCube.UI.BSML.Components.CustomLevelBar;
 using HMUI;
 using CompCube.Extensions;
 using CompCube.Interfaces;
 using CompCube.UI.BSML.EarlyLeaveWarning;
+using CompCube.UI.BSML.Modal;
 using Reactive;
 using SiraUtil.Logging;
 using UnityEngine;
@@ -38,7 +40,7 @@ public class WaitingForMatchToStartViewController() : ViewController, IInitializ
         _config.ScoreSubmission = toggled;
     }
 
-    public void PopulateDataCoroutine(CCBeatmapData beatmapData, DateTime timerEndTime)
+    public void PopulateDataCoroutine(CCBeatmapData beatmapData, DateTime timerEndTime, PlayerDidRequestReplayPacket? replayRequest = null)
     {
         _sharedCoroutineStarter.Run(PopulateData());
         return;
@@ -47,17 +49,34 @@ public class WaitingForMatchToStartViewController() : ViewController, IInitializ
         {
             yield return new WaitUntil(() => isActivated);
 
-            DownloadingBeatmapsModal.CreateOnTransformAndDownloadBeatmaps(transform, [beatmapData.Hash], () =>
+            var canContinue = false;
+
+            DownloadingBeatmapsModal.CreateOnTransformAndDownloadBeatmaps(transform, [beatmapData.Hash], () => canContinue = true);
+
+            yield return new WaitUntil(() => canContinue);
+            
+            _view.Beatmap = beatmapData;
+            _view.TimerEndTime = timerEndTime;
+                
+            if (replayRequest is not null)
             {
-                _view.Beatmap = beatmapData;
-                _view.TimerEndTime = timerEndTime;
-            });
+                yield return new WaitUntil(() => isActivated && !isInTransition);
+                
+                PhasePopupModal.CreateOnTransform(transform, "Replay!",
+                    $"Replay requested by {replayRequest.Requester.GetFormattedUserName()}!");
+            }
         }
     }
 
     public void Initialize()
     {
         _serverListener.OnPlayerSelectedMap += HandlePlayerSelectedMap;
+        _serverListener.OnReplayRequested += HandleReplayRequested;
+    }
+
+    private void HandleReplayRequested(PlayerDidRequestReplayPacket packet)
+    {
+        PopulateDataCoroutine(packet.MapToReplay!, DateTime.Now.AddSeconds(15), packet);
     }
 
     private void HandlePlayerSelectedMap(PlayerSelectedMapPacket packet)
@@ -67,6 +86,7 @@ public class WaitingForMatchToStartViewController() : ViewController, IInitializ
 
     public void Dispose()
     {
-        _serverListener.OnPlayerSelectedMap += HandlePlayerSelectedMap;
+        _serverListener.OnPlayerSelectedMap -= HandlePlayerSelectedMap;
+        _serverListener.OnReplayRequested -= HandleReplayRequested;
     }
 }
