@@ -225,7 +225,7 @@ public class MatchPreviewView : ReactiveComponent
                             }),
                             RichText = true,
                             FontStyle = FontStyles.Italic,
-                            FontSize = 6.5f,
+                            FontSize = 9.5f,
                             Alignment = !reverseAlign
                                 ? TextAlignmentOptions.TopLeft
                                 : TextAlignmentOptions.TopRight,
