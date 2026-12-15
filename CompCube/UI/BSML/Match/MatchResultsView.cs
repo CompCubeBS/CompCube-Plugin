@@ -91,6 +91,7 @@ public class MatchResultsView : ReactiveComponent
                     RichText = true,
                     FontStyle = FontStyles.Italic,
                     Alignment = TextAlignmentOptions.Midline,
+                    FontSize = 5.5f
                 },
                 
                 new BsPrimaryTextButton()
