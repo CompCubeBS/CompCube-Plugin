@@ -220,15 +220,15 @@ public class MatchPreviewView : ReactiveComponent
 
                                 string FormatElo(int elo)
                                 {
-                                    return $"<size=75%>{elo} ELO</size>";
+                                    return $"<size=50%>{elo} ELO</size>";
                                 }
                             }),
                             RichText = true,
                             FontStyle = FontStyles.Italic,
                             FontSize = 9.5f,
                             Alignment = !reverseAlign
-                                ? TextAlignmentOptions.TopLeft
-                                : TextAlignmentOptions.TopRight,
+                                ? TextAlignmentOptions.MidlineLeft
+                                : TextAlignmentOptions.MidlineRight,
                         }
                     }
                 },
