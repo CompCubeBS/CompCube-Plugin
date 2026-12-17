@@ -9,6 +9,7 @@ using CompCube.Extensions;
 using CompCube.Game.MatchState;
 using CompCube.Interfaces;
 using CompCube.UI.BSML.Components.EnergyBar;
+using CompCube.UI.Sound;
 using HMUI;
 using Reactive;
 using SiraUtil.Logging;
@@ -24,8 +25,7 @@ public class BottomScreenMatchStateViewController : ViewController, IInitializab
     [Inject] private readonly SharedCoroutineStarter _sharedCoroutineStarter = null!;
     [Inject] private readonly IServerListener _serverListener = null!;
 
-    [Inject] private readonly MatchBeatmapManager _matchBeatmapManager = null!;
-    [Inject] private readonly MatchStateManager _matchStateManager = null!;
+    [Inject] private readonly SoundEffectManager _soundEffectManager = null!;
     
     private BottomScreenMatchStateView _view = null!;
 
@@ -46,6 +46,9 @@ public class BottomScreenMatchStateViewController : ViewController, IInitializab
 
     public void UpdateHealth(float redHealth, float blueHealth)
     {
+        if (redHealth < _view.RedHealth || blueHealth < _view.BlueHealth)
+            _soundEffectManager.PlayBadcutSoundEffect();
+        
         _view.RedHealth = Math.Max(0, redHealth);
         _view.BlueHealth = Math.Max(0, blueHealth);
     }

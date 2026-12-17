@@ -1,4 +1,5 @@
 ﻿using HarmonyLib;
+using Reactive;
 using SiraUtil.Logging;
 using UnityEngine;
 using Zenject;
@@ -15,6 +16,13 @@ public class SoundEffectManager : MonoBehaviour, IInitializable
     [Inject] private readonly AudioClipAsyncLoader _audioClipAsyncLoader = null!;
     [Inject] private readonly PerceivedLoudnessPerLevelModel _perceivedLoudnessPerLevelModel = null!;
     [Inject] private readonly SongPreviewPlayer _songPreviewPlayer = null!;
+
+    public void PlayBadcutSoundEffect()
+    {
+        var audio = Resources.FindObjectsOfTypeAll<AudioClip>().FirstOrDefault(x => x.name.ToLowerInvariant().Contains("badcut"));
+        
+        _audioSource.PlayOneShot(audio, .5f);
+    }
     
     public void PlayWinningMusic()
     {
