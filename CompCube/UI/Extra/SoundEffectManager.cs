@@ -15,6 +15,11 @@ public class SoundEffectManager : MonoBehaviour, IInitializable
     [Inject] private readonly AudioClipAsyncLoader _audioClipAsyncLoader = null!;
     [Inject] private readonly PerceivedLoudnessPerLevelModel _perceivedLoudnessPerLevelModel = null!;
     [Inject] private readonly SongPreviewPlayer _songPreviewPlayer = null!;
+
+    public void PlayBadcutSoundEffect()
+    {
+        
+    }
     
     public void PlayWinningMusic()
     {
