@@ -6,23 +6,13 @@ public static class UserStatisticsExtensions
 {
     public static string GetFormattedUserName(this UserProfile userInfo)
     {
-        if (userInfo.Flairs.Length == 0) return userInfo.UserName;
-        
-        var flair = userInfo.Flairs[0];
+        var flair = userInfo.Flairs.Length > 0 ? userInfo.Flairs[0] : null;
             
-        var formatted = $"<color={flair.ColorCode}>{userInfo.UserName}</color>";
+        var formatted = $"{GetPlayerCountryFlagEmoji(userInfo.Country)} {userInfo.UserName}".FormatWithHtmlColor(flair?.ColorCode ?? "#FFFFFF");
         return formatted;
     }
 
-    public static string GetFormattedUserName(this UserProfileFull userInfo)
-    {
-        if (userInfo.Flairs.Length == 0) return userInfo.Username;
-        
-        var flair = userInfo.Flairs[0];
-            
-        var formatted = $"<color={flair.ColorCode}>{userInfo.Username}</color>";
-        return formatted;
-    }
+    private static string GetPlayerCountryFlagEmoji(string isoCode) => string.Concat(isoCode.ToUpperInvariant().Select(x => char.ConvertFromUtf32(x + 0x1F1A5)));
 
     public static string GetFormattedRoles(this UserProfileFull profile) => string.Join(", ".FormatWithHtmlColor("#6F6F6F"), profile.Flairs.Select(i => $"{i.Name}".FormatWithHtmlColor(i.ColorCode)));
     
