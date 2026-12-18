@@ -31,14 +31,21 @@ public class BsLevelBar : ReactiveComponent
         return new Background()
         {
             Sprite = BeatSaberResources.Sprites.background,
-            Color = new Color(1f, 1f, 1f, .05f),
+            Color = new Color(1f, 1f, 1f, 0f),
+            PixelsPerUnit = 15f,
             
             FlexController =
             {
                 FlexDirection = FlexDirection.Row,
-                Gap = 1f,
-                JustifyContent = Justify.Center,
-                AlignContent = Align.FlexStart
+                Gap = 3f,
+                AlignItems = Align.FlexStart,
+                AlignContent =  Align.FlexStart,
+                JustifyContent = Justify.FlexStart,
+            },
+            
+            FlexItem =
+            {
+                MinSize = new YogaVector(80f, 12.5f)
             },
             
             Children =
@@ -48,16 +55,20 @@ public class BsLevelBar : ReactiveComponent
                     PreserveAspect = true,
                     FlexItem =
                     {
-                        Size = new YogaVector(10, 10)
-                    }
+                        Size = new YogaVector(12.5f, 12.5f)
+                    },
+                    
+                    Material = Resources.FindObjectsOfTypeAll<Material>().FirstOrDefault(m => m.name == "UINoGlowRoundEdge"),
                 }.Bind(ref _image), 
                 
                 new Layout()
                 {
                     FlexController =
                     {
+                        AlignItems = Align.FlexStart,
+                        AlignContent =  Align.Center,
+                        JustifyContent = Justify.FlexStart,
                         FlexDirection = FlexDirection.Column,
-                        Gap = 1f
                     },
                     
                     Children =
@@ -72,7 +83,7 @@ public class BsLevelBar : ReactiveComponent
                                 return x.GetBeatmapLevel()!.songName;
                             }),
                             FontStyle = FontStyles.Italic,
-                            FontSize = 3,
+                            Alignment = TextAlignmentOptions.MidlineLeft
                         },
                         new Label()
                         {
@@ -83,10 +94,11 @@ public class BsLevelBar : ReactiveComponent
                                 
                                 var beatmap = x.GetBeatmapLevel()!;
                                 
-                                return beatmap.songAuthorName + $" [{string.Join(", ", beatmap.allMappers)}]";
+                                return beatmap.songAuthorName + $" [{string.Join(", ", beatmap.allMappers).FormatWithHtmlColor("#ff69b4")}]";
                             }),
                             FontStyle = FontStyles.Italic,
-                            FontSize = 2
+                            Alignment = TextAlignmentOptions.MidlineLeft,
+                            Color = BeatSaberStyle.SecondaryTextColor
                         }
                     }
                 }

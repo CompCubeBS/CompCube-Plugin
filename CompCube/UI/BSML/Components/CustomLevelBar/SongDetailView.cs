@@ -140,7 +140,7 @@ public class SongDetailView : ReactiveComponent
                 AlignItems = Align.Center,
                 JustifyContent = Justify.Center,
                 FlexDirection = FlexDirection.Column,
-                Gap = 3f
+                Gap = 1f
             },
 
             Children =
