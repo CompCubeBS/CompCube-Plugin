@@ -118,15 +118,6 @@ public class RoundResultsView(float damageTextAnimationTime) : ReactiveComponent
             {
                 new BsLevelBar()
                 {
-                    FlexItem =
-                    {
-                        Position = new YogaFrame()
-                        {
-                            left = -85,
-                            top = -17.5f
-                        }
-                    },
-                    
                     sData = _mapPlayed.Map(x => x)
                 }.Bind(ref _bsLevelBar),
                 
