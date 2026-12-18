@@ -39,15 +39,6 @@ public class SongDetailView : ReactiveComponent
                 new BsLevelBar()
                 {
                     sData = _beatmap.Map(x => x),
-
-                    FlexItem =
-                    {
-                        Position = new YogaFrame()
-                        {
-                            left = -37.5f,
-                            top = -20f
-                        }
-                    },
                 },
 
                 new Layout()
