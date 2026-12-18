@@ -206,12 +206,18 @@ public class SongDetailView : ReactiveComponent
                             return "example".ToUpperInvariant();
                         
                         return forCategory
-                            ? $"Category: {x.MapCategory.ToString()}".ToUpperInvariant()
+                            ? $"{x.MapCategory.ToString()}".ToUpperInvariant()
                             : GetBeatmapDifficultyText(x.Difficulty).ToUpperInvariant();
                     }),
                     FontStyle = FontStyles.Italic,
                     FontSize = 3f,
-                    Color = new Color(0f, 0.7f, 1f, .9f)
+                    sColor = _beatmap.Map(x =>
+                    {
+                        if (x is null || !forCategory)
+                            return new Color(0f, 0.7f, 1f, .9f);
+
+                        return x.MapCategory.GetColorFromCategory();
+                    })
                 }
             }
         }.AsBlurBackground();
