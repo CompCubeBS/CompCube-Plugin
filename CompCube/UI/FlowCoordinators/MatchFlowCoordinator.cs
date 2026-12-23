@@ -142,6 +142,7 @@ public class MatchFlowCoordinator : FlowCoordinator
 
     private void ShowMapPreviewAndStartMatch(CCBeatmapData map)
     {
+        //TODO: fix bug of this continuing even when not in a level when the server eventually starts sending match guids
         ShowLeaderboardOrHide(map);
         _soundEffectManager.PlayGongSoundEffect();
         this.ReplaceViewControllerSynchronously(_waitingForMatchToStartViewController);
@@ -152,12 +153,17 @@ public class MatchFlowCoordinator : FlowCoordinator
         
         IEnumerator WaitForSecondsAndStartMatch()
         {
+            if (!_serverListener.Connected)
+                yield return null;
+            
             yield return new WaitForSeconds(15f);
             
             _transitionToLevelManager.StartLevel(map, DateTime.Now.AddSeconds(15), _gameplaySetupViewManager.ProMode,
                 (results, transitionSetupDataSo) =>
                 {
-                    _serverListener.SubmitScoreAsync(new Score(results.multipliedScore, (float) results.multipliedScore / ScoreModel.ComputeMaxMultipliedScoreForBeatmap(transitionSetupDataSo.transformedBeatmapData), 
+                    _serverListener.SubmitScoreAsync(new Score(
+                        results.multipliedScore,
+                        (float) results.multipliedScore / ScoreModel.ComputeMaxMultipliedScoreForBeatmap(transitionSetupDataSo.transformedBeatmapData), 
                         results.gameplayModifiers.proMode, results.badCutsCount + results.missedCount + results.notGoodCount, results.fullCombo));
                     
                     this.ReplaceViewControllerSynchronously(_waitingViewController, true);
