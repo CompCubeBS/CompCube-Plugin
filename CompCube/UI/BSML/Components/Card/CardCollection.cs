@@ -53,6 +53,14 @@ public class CardCollection : ReactiveComponent
     public Action<CCBeatmapData>? OnPlayButtonPressedCallback { get; set; } = null;
     public Action<CCBeatmapData>? OnDiscardButtonPressedCallback { get; set; } = null;
 
+    public Color CardHoverColor
+    {
+        get => _cardHoverColor.Value;
+        set => _cardHoverColor.Value = value;
+    }
+
+    private State<Color> _cardHoverColor = null!;
+
     public void DeselectAll(Card? filter = null)
     {
         Cards.Where(i =>
@@ -70,6 +78,7 @@ public class CardCollection : ReactiveComponent
         _marginSize = RememberAnimated(-5f, 400.ms, AnimationCurve.EaseInOutCubic);
 
         _state = Remember(MapPickingViewController.State.Discard);
+        _cardHoverColor = Remember(Color.white);
         
         return new Background()
         {
@@ -129,7 +138,7 @@ public class CardCollection : ReactiveComponent
                                 OnCardSelectionWasChanged?.Invoke(card.IsSelected ? card.BeatmapData : null);
                             },
                             
-                            CardHoverColor = Constants.BlueTeamColor,
+                            sCardHoverColor = _cardHoverColor.Map(x => x),
                             
                             sState = _state.Map(x => x),
                             IsSelected = false,

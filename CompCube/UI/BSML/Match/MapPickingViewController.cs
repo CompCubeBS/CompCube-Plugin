@@ -7,6 +7,7 @@ using CompCube.Interfaces;
 using CompCube.UI.BSML.EarlyLeaveWarning;
 using CompCube.UI.BSML.Modal;
 using CompCube.UI.Sound;
+using CompCube.Utils;
 using HMUI;
 using Reactive;
 using Reactive.BeatSaber;
@@ -174,6 +175,8 @@ public class MapPickingViewController : ViewController, IInitializable, IDisposa
 
             SetBeatmap(null);
             SetStates(State.Discard);
+            _mapPickingView.CardHoverColor =
+                (_matchStateManager.IsRedTeam ? Constants.RedTeamColor : Constants.BlueTeamColor) + new Color(0.15f, 0.15f, 0.15f, 1f);
 
             var canContinue = false;
             
