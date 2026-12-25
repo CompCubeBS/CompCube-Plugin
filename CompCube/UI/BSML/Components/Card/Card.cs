@@ -1,4 +1,5 @@
 using CompCube_Models.Models.Map;
+using CompCube.Extensions;
 using CompCube.UI.BSML.Match;
 using CompCube.Utils;
 using Reactive;
@@ -23,13 +24,13 @@ public class Card : ReactiveComponent
 {
     private const float ScaleModifier = 2.5f;
 
-    public CCBeatmapData? BeatmapData { get; set; }
-    
-    public Sprite Image
+    public CCBeatmapData? BeatmapData
     {
-        get => _image.Value;
-        set => _image.Value = value;
+        get => _beatmapData.Value;
+        set => _beatmapData.Value = value;
     }
+
+    private State<CCBeatmapData?> _beatmapData = null!;
 
     public Color Color
     {
@@ -53,12 +54,6 @@ public class Card : ReactiveComponent
     public Action<Card>? OnExit { get; set; } = null;
     public Action<Card>? OnSelect { get; set; } = null;
 
-    public float CardFloatHeight
-    {
-        get => _cardFloatAnimationState.Value;
-        set => _cardFloatAnimationState.TargetValue = value;
-    }
-
     public MapPickingViewController.State State
     {
         get => _state.Value;
@@ -70,6 +65,8 @@ public class Card : ReactiveComponent
         get => _isSelected.Value;
         set => _isSelected.Value = value;
     }
+
+    public Color CardHoverColor { get; set; } = Color.white;
 
     private State<string> _text = null!;
     private State<Sprite> _image = null!;
@@ -84,6 +81,8 @@ public class Card : ReactiveComponent
 
     public Action<CCBeatmapData?>? OnDiscardButtonPressedCallback { get; set; } = null;
     public Action<CCBeatmapData?>? OnPlayButtonPressedCallback { get; set; } = null;
+
+    private State<Color> _cardOutlineColor = null!;
         
     protected override GameObject Construct()
     {
@@ -91,12 +90,26 @@ public class Card : ReactiveComponent
         _color = Remember(Color.red);
         _interactable = Remember(true);
         _text = Remember("special");
-
+        _cardOutlineColor = Remember(Color.white);
+        _beatmapData = Remember(null as CCBeatmapData);
         _state = Remember(MapPickingViewController.State.Discard);
-
         _cardFloatAnimationState = RememberAnimated(0f, 250.ms, AnimationCurve.EaseOutBack);
-
         _isSelected = Remember(false);
+        
+        var isHovered = Remember(false);
+
+        var isHoveredOrSelected = RememberDerived(_isSelected, isHovered, (selected, hovered) => selected || hovered);
+        isHoveredOrSelected.AddCallback(x =>
+        {
+            var onNotHoveredOutlineColor =
+                BeatmapData is not null ? BeatmapData.MapCategory.GetColorFromCategory() : Color.red;
+
+            _cardOutlineColor.Value = x ? CardHoverColor : onNotHoveredOutlineColor;
+        });
+
+        _beatmapData.AddCallback(x => PopulateFromBeatmapCover(x));
+
+        isHoveredOrSelected.AddCallback(x => _cardFloatAnimationState.TargetValue = x ? Math.Min(-5, _cardFloatAnimationState.TargetValue) : 0f);
 
         _isSelected.AddCallback(x => _cardFloatAnimationState.TargetValue = x ? -10f : 0f);
         
@@ -177,10 +190,18 @@ public class Card : ReactiveComponent
 
                     PixelsPerUnit = 10,
 
-                    sColor = _color.Map(x => x with { a = 1f }),
+                    sColor = _cardOutlineColor.Map(x => x with { a = 1f }),
 
-                    Do = x => x.WithPointerEvents(onEnter: _ => OnEnter?.Invoke(this),
-                        onLeave: _ => OnExit?.Invoke(this),
+                    Do = x => x.WithPointerEvents(onEnter: _ =>
+                        {
+                            isHovered.Value = true;
+                            OnEnter?.Invoke(this);
+                        },
+                        onLeave: _ =>
+                        {
+                            isHovered.Value = false;
+                            OnExit?.Invoke(this);
+                        },
                         onDown: _ =>
                         {
                             OnSelect?.Invoke(this);
@@ -276,5 +297,21 @@ public class Card : ReactiveComponent
                 }
             }
         }.Use();
+    }
+
+    private async Task PopulateFromBeatmapCover(CCBeatmapData? beatmapData)
+    {
+        if (beatmapData is null)
+        {
+            var texture = TextureHelpers.GetTextureFromResource(
+                    "CompCube.Resources.compcube.png");
+            
+            _image.Value = Sprite.Create(texture as Texture2D,
+                new Rect(0, 0, texture.width, texture.height), Vector2.zero);
+            return;
+        }
+
+        var cover = await beatmapData.GetBeatmapLevel()!.previewMediaData.GetCoverSpriteAsync();
+        _image.Value = cover;
     }
 }

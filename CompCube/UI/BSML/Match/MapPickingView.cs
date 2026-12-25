@@ -39,6 +39,14 @@ public class MapPickingView : ReactiveComponent
     }
 
     private State<State> _currentState = null!;
+
+    public Color CardHoverColor
+    {
+        get => _cardHoverColor.Value;
+        set => _cardHoverColor.Value = value;
+    }
+
+    private State<Color> _cardHoverColor = null!;
     
     public Action<CCBeatmapData>? OnPickButtonPressed { get; set; }
     
@@ -54,6 +62,8 @@ public class MapPickingView : ReactiveComponent
         _beatmapList = Remember(new CCBeatmapData[]{});
 
         _currentState = Remember(State.Discard);
+
+        _cardHoverColor = Remember(Color.white);
         
         CardCollection collection = null!;
         
@@ -136,6 +146,8 @@ public class MapPickingView : ReactiveComponent
                             sData = _beatmapList.Map(x => x),
                             
                             sState = _currentState.Map(x => x),
+                            
+                            sCardHoverColor = _cardHoverColor.Map(x => x)
                         }.Bind(ref collection),
                         
                         new BsTextButton()
