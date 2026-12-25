@@ -104,7 +104,7 @@ public class Card : ReactiveComponent
             var onNotHoveredOutlineColor =
                 BeatmapData is not null ? BeatmapData.MapCategory.GetColorFromCategory() : Color.red;
 
-            _cardOutlineColor.Value = x ? _cardOutlineColor : onNotHoveredOutlineColor;
+            _cardOutlineColor.Value = x ? CardHoverColor : onNotHoveredOutlineColor;
         });
 
         _beatmapData.AddCallback(x => PopulateFromBeatmapCover(x));
