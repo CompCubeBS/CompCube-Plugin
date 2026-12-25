@@ -116,7 +116,6 @@ public class CardCollection : ReactiveComponent
                             },
                             
                             sBeatmapData = context.Map(x => x.Item),
-                            sImage = context.Map(x => TextureHelpers.LoadSpriteFromBeatmapFileLocationFresh(x.Item.GetBeatmapLevel()!)),
                             sColor = context.Map(x => x.Item.MapCategory.GetColorFromCategory()),
                             Interactable = true,
                             sText = context.Map(x => x.Item.MapCategory.ToString()),
@@ -129,6 +128,8 @@ public class CardCollection : ReactiveComponent
 
                                 OnCardSelectionWasChanged?.Invoke(card.IsSelected ? card.BeatmapData : null);
                             },
+                            
+                            CardHoverColor = Constants.BlueTeamColor,
                             
                             sState = _state.Map(x => x),
                             IsSelected = false,
