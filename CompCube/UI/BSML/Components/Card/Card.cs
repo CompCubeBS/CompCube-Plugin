@@ -109,6 +109,8 @@ public class Card : ReactiveComponent
 
         _beatmapData.AddCallback(x => PopulateFromBeatmapCover(x));
 
+        isHoveredOrSelected.AddCallback(x => _cardFloatAnimationState.TargetValue = x ? Math.Min(-5, _cardFloatAnimationState.TargetValue) : 0f);
+
         _isSelected.AddCallback(x => _cardFloatAnimationState.TargetValue = x ? -10f : 0f);
         
         var shouldShowDiscardButton = RememberDerived(_isSelected, _state, (selected, state) => selected && state is MapPickingViewController.State.Discard);
