@@ -57,8 +57,8 @@ namespace CompCube.UI.BSML.Match
                 _view.WinningScore = winnerScore;
                 _view.LosingScore = loserScore;
                 _view.MapPlayed = votingMap;
-                
-                _view.ReplayButtonActive = winner.PlatformId != _matchStateManager.Self.PlatformId;
+
+                _view.ReplayButtonActive = false;// winner.PlatformId != _matchStateManager.Self.PlatformId;
                 _view.ReplayButtonInteractable = _matchStateManager.RemainingReplays > 0;
 
                 _view.ReplayButtonClickedCallback = HandleReplayButtonClicked;
