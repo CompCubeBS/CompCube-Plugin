@@ -26,7 +26,7 @@ public class MatchStateManager : IInitializable, IDisposable
     
     public int CurrentRound { get; private set; } = 0;
     
-    public int RemainingReplays { get; private set; } = 1;
+    public int RemainingReplays { get; private set; } = 0;
     
     public void Initialize()
     {
@@ -54,7 +54,7 @@ public class MatchStateManager : IInitializable, IDisposable
 
         CurrentRound = 0;
         
-        RemainingReplays = 1;
+        RemainingReplays = 0;
     }
 
     public async Task UseReplay()
