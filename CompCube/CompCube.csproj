@@ -144,6 +144,9 @@
             <HintPath>$(BeatSaberDir)\Plugins\SongCore.dll</HintPath>
             <Private>false</Private>
         </Reference>
+        <Reference Include="Steamworks.NET">
+          <HintPath>..\..\..\BSManager\BSInstances\1.40.8 moddevel\Beat Saber_Data\Managed\Steamworks.NET.dll</HintPath>
+        </Reference>
         <Reference Include="System.Data.DataSetExtensions" />
         <Reference Include="System.Reflection" Condition="'$(FrameworkPathOverride)' != ''">
             <HintPath>$(FrameworkPathOverride)/Facades/System.Reflection.dll</HintPath>

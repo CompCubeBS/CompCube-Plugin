@@ -1,3 +1,4 @@
+using CompCube.Auth;
 using CompCube.Configuration;
 using CompCube.Game;
 using CompCube.Game.MatchState;
@@ -5,6 +6,7 @@ using CompCube.Server;
 using CompCube.Networking;
 // using CompCube.Networking.ReplayStreaming;
 using CompCube.UI;
+using IPA.Utilities;
 using Zenject;
 
 namespace CompCube.Installers
@@ -28,8 +30,15 @@ namespace CompCube.Installers
             Container.BindInterfacesAndSelfTo<MatchBeatmapManager>().AsSingle();
             
             Container.BindInterfacesAndSelfTo<UserModelWrapper>().AsSingle();
-			Container.BindInterfacesAndSelfTo<BeatKhanaGameAuth>().AsSingle();
-			// Container.BindInterfacesAndSelfTo<ReplayPublisher>().AsSingle();
+
+            var oculusLibPlatformString = Path.Combine(UnityGame.InstallPath, "Beat Saber_Data", "Managed", "Oculus.Platform.dll");
+
+            if (File.Exists(oculusLibPlatformString))
+                Container.BindInterfacesAndSelfTo<OculusAuthenticationService>().AsSingle();
+            else
+                Container.BindInterfacesAndSelfTo<SteamAuthenticationService>().AsSingle();
+            
+            // Container.BindInterfacesAndSelfTo<ReplayPublisher>().AsSingle();
 
             Container.BindInterfacesAndSelfTo<SharedCoroutineStarter>().FromNewComponentOnNewGameObject().AsSingle();
 

@@ -1,4 +1,5 @@
-﻿using System.Net.WebSockets;
+﻿using System.Globalization;
+using System.Net.WebSockets;
 using System.Text;
 using CompCube_Models.Models.ClientData;
 using CompCube_Models.Models.Map;
@@ -38,7 +39,7 @@ namespace CompCube.Networking
 
 
         [Inject] private readonly UserModelWrapper _userModelWrapper = null!;
-        [Inject] private readonly BeatKhanaGameAuth _beatKhanaGameAuth = null!;
+        [Inject] private readonly IUserAuthenticationService _userAuthenticationService = null!;
 
         public bool Connected => _client.State == WebSocketState.Open;
         
@@ -54,39 +55,35 @@ namespace CompCube.Networking
 
             try
             {
-                _siraLog.Notice("Authenticating with BeatKhana...");
-                
-                var auth = await _beatKhanaGameAuth.RequestTokenAsync(token);
-                
-                _siraLog.Notice("Authenticated as " + auth.PlatformId);
-                
+                var auth = await _userAuthenticationService.GetAuthenticationData();
+
                 _client = new ClientWebSocket();
-                
-                _client.Options.SetRequestHeader("Authorization", "Bearer " + auth.Token);
-                
-                _client.Options.SetRequestHeader("UserId", _userModelWrapper.UserId);
-                _client.Options.SetRequestHeader("UserName", _userModelWrapper.UserName);
-                
+
+                _client.Options.SetRequestHeader("Ticket", Convert.ToBase64String(auth.Ticket));
+                _client.Options.SetRequestHeader("UserId", auth.PlatformUserId.ToString());
+                _client.Options.SetRequestHeader("Platform", ((int)auth.UserPlatform).ToString());
+                _client.Options.SetRequestHeader("UserName", auth.PlatformUserName);
+
                 _cancellationTokenSource = new CancellationTokenSource();
-                
+
                 var endpoint = $"{_config.WebsocketIp}/{queueEndpoint}";
-                
+
                 _siraLog.Notice("Connecting to " + endpoint + "...");
                 await _client.ConnectAsync(new Uri(endpoint, UriKind.Absolute), _cancellationTokenSource.Token);
-                
+
                 _siraLog.Notice("Connected to server!");
-                
+
                 onConnectedCallback?.Invoke();
-                
+
                 _shouldListenToServer = true;
-                
+
                 while (_shouldListenToServer)
                     await ListenToServerAsync();
             }
             catch (OperationCanceledException)
             {
                 _siraLog.Notice("Connection cancelled!");
-                
+
                 if (Connected)
                     _client.Abort();
             }
