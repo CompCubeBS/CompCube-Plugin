@@ -7,11 +7,11 @@ namespace CompCube.Auth;
 
 public class SteamAuthenticationService : IUserAuthenticationService
 {
-    [Inject] private readonly SiraLog _logger = null!;
+    [Inject] private readonly IPlatformUserModel _platformUserModel = null!;
     
     private HAuthTicket? _ticket = null;
     
-    public Task<AuthenticationData> GetAuthenticationData()
+    public async Task<AuthenticationData> GetAuthenticationData()
     {
         var id = SteamUser.GetSteamID();
         
@@ -23,7 +23,9 @@ public class SteamAuthenticationService : IUserAuthenticationService
         
         Array.Resize(ref buffer, (int) size);
 
-        return Task.FromResult(new AuthenticationData(buffer, id.m_SteamID, AuthenticationData.Platform.Steam));
+        var userName = (await _platformUserModel.GetUserInfo(CancellationToken.None)).userName;
+
+        return new AuthenticationData(buffer, id.m_SteamID, AuthenticationData.Platform.Steam, userName);
     }
 
     public void CancelTicket()
