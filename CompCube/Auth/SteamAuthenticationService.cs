@@ -11,7 +11,7 @@ public class SteamAuthenticationService : IUserAuthenticationService
     
     private HAuthTicket? _ticket = null;
     
-    public AuthenticationData GetAuthenticationData()
+    public Task<AuthenticationData> GetAuthenticationData()
     {
         var id = SteamUser.GetSteamID();
         
@@ -23,7 +23,7 @@ public class SteamAuthenticationService : IUserAuthenticationService
         
         Array.Resize(ref buffer, (int) size);
 
-        return new AuthenticationData(buffer, id.m_SteamID, AuthenticationData.Platform.Steam);
+        return Task.FromResult(new AuthenticationData(buffer, id.m_SteamID, AuthenticationData.Platform.Steam));
     }
 
     public void CancelTicket()

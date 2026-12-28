@@ -1,4 +1,5 @@
-﻿using System.Net.WebSockets;
+﻿using System.Globalization;
+using System.Net.WebSockets;
 using System.Text;
 using CompCube_Models.Models.ClientData;
 using CompCube_Models.Models.Map;
@@ -54,13 +55,14 @@ namespace CompCube.Networking
 
             try
             {
-                var auth = _userAuthenticationService.GetAuthenticationData();
+                var auth = await _userAuthenticationService.GetAuthenticationData();
 
                 _client = new ClientWebSocket();
 
                 _client.Options.SetRequestHeader("Ticket", Convert.ToBase64String(auth.Ticket));
                 _client.Options.SetRequestHeader("UserId", auth.PlatformUserId.ToString());
                 _client.Options.SetRequestHeader("Platform", ((int)auth.UserPlatform).ToString());
+                _client.Options.SetRequestHeader("Region", new RegionInfo(CultureInfo.CurrentCulture.LCID).TwoLetterISORegionName);
 
                 _cancellationTokenSource = new CancellationTokenSource();
 

@@ -2,7 +2,7 @@ namespace CompCube.Interfaces;
 
 public interface IUserAuthenticationService
 {
-    public AuthenticationData GetAuthenticationData();
+    public Task<AuthenticationData> GetAuthenticationData();
 
     public void CancelTicket();
 }
