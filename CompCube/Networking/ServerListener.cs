@@ -62,7 +62,6 @@ namespace CompCube.Networking
                 _client.Options.SetRequestHeader("Ticket", Convert.ToBase64String(auth.Ticket));
                 _client.Options.SetRequestHeader("UserId", auth.PlatformUserId.ToString());
                 _client.Options.SetRequestHeader("Platform", ((int)auth.UserPlatform).ToString());
-                _client.Options.SetRequestHeader("Region", new RegionInfo(CultureInfo.CurrentCulture.LCID).TwoLetterISORegionName);
 
                 _cancellationTokenSource = new CancellationTokenSource();
 

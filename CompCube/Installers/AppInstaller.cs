@@ -34,7 +34,7 @@ namespace CompCube.Installers
             var oculusLibPlatformString = Path.Combine(UnityGame.InstallPath, "Beat Saber_Data", "Managed", "Oculus.Platform.dll");
 
             if (File.Exists(oculusLibPlatformString))
-                throw new NotImplementedException();
+                Container.BindInterfacesAndSelfTo<OculusAuthenticationService>().AsSingle();
             else
                 Container.BindInterfacesAndSelfTo<SteamAuthenticationService>().AsSingle();
             
