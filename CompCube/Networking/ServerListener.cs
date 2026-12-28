@@ -38,7 +38,7 @@ namespace CompCube.Networking
 
 
         [Inject] private readonly UserModelWrapper _userModelWrapper = null!;
-        [Inject] private readonly BeatKhanaGameAuth _beatKhanaGameAuth = null!;
+        [Inject] private readonly IUserAuthenticationService _userAuthenticationService = null!;
 
         public bool Connected => _client.State == WebSocketState.Open;
         
@@ -54,18 +54,13 @@ namespace CompCube.Networking
 
             try
             {
-                _siraLog.Notice("Authenticating with BeatKhana...");
-                
-                var auth = await _beatKhanaGameAuth.RequestTokenAsync(token);
-                
-                _siraLog.Notice("Authenticated as " + auth.PlatformId);
+                var auth = _userAuthenticationService.GetAuthenticationData();
                 
                 _client = new ClientWebSocket();
                 
-                _client.Options.SetRequestHeader("Authorization", "Bearer " + auth.Token);
+                _client.Options.SetRequestHeader("Ticket", Convert.ToBase64String(auth.Ticket));
                 
-                _client.Options.SetRequestHeader("UserId", _userModelWrapper.UserId);
-                _client.Options.SetRequestHeader("UserName", _userModelWrapper.UserName);
+                _client.Options.SetRequestHeader("UserId", auth.PlatformUserId.ToString());
                 
                 _cancellationTokenSource = new CancellationTokenSource();
                 

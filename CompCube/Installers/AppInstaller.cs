@@ -1,3 +1,4 @@
+using CompCube.Auth;
 using CompCube.Configuration;
 using CompCube.Game;
 using CompCube.Game.MatchState;
@@ -29,6 +30,13 @@ namespace CompCube.Installers
             
             Container.BindInterfacesAndSelfTo<UserModelWrapper>().AsSingle();
 			Container.BindInterfacesAndSelfTo<BeatKhanaGameAuth>().AsSingle();
+
+            if (Container.Resolve<IAuthenticationTokenProvider>().platform == AuthenticationToken.Platform.Oculus)
+            {
+                // Container.BindInterfacesAndSelfTo<OculusAuthenticationService>().AsSingle();
+            }
+            else if (Container.Resolve<IAuthenticationTokenProvider>().platform == AuthenticationToken.Platform.Steam)
+                Container.BindInterfacesAndSelfTo<SteamAuthenticationService>().AsSingle();
 			// Container.BindInterfacesAndSelfTo<ReplayPublisher>().AsSingle();
 
             Container.BindInterfacesAndSelfTo<SharedCoroutineStarter>().FromNewComponentOnNewGameObject().AsSingle();
