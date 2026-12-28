@@ -23,7 +23,7 @@ public class SteamAuthenticationService : IUserAuthenticationService
         
         Array.Resize(ref buffer, (int) size);
 
-        return new AuthenticationData(buffer, id.m_SteamID);
+        return new AuthenticationData(buffer, id.m_SteamID, AuthenticationData.Platform.Steam);
     }
 
     public void CancelTicket()
