@@ -55,33 +55,33 @@ namespace CompCube.Networking
             try
             {
                 var auth = _userAuthenticationService.GetAuthenticationData();
-                
+
                 _client = new ClientWebSocket();
-                
+
                 _client.Options.SetRequestHeader("Ticket", Convert.ToBase64String(auth.Ticket));
                 _client.Options.SetRequestHeader("UserId", auth.PlatformUserId.ToString());
-                _client.Options.SetRequestHeader("Platform", ((int) auth.UserPlatform).ToString());
-                
+                _client.Options.SetRequestHeader("Platform", ((int)auth.UserPlatform).ToString());
+
                 _cancellationTokenSource = new CancellationTokenSource();
-                
+
                 var endpoint = $"{_config.WebsocketIp}/{queueEndpoint}";
-                
+
                 _siraLog.Notice("Connecting to " + endpoint + "...");
                 await _client.ConnectAsync(new Uri(endpoint, UriKind.Absolute), _cancellationTokenSource.Token);
-                
+
                 _siraLog.Notice("Connected to server!");
-                
+
                 onConnectedCallback?.Invoke();
-                
+
                 _shouldListenToServer = true;
-                
+
                 while (_shouldListenToServer)
                     await ListenToServerAsync();
             }
             catch (OperationCanceledException)
             {
                 _siraLog.Notice("Connection cancelled!");
-                
+
                 if (Connected)
                     _client.Abort();
             }
