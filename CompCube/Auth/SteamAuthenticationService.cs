@@ -19,7 +19,7 @@ public class SteamAuthenticationService : IUserAuthenticationService
         
         var identity = new SteamNetworkingIdentity();
 
-        SteamUser.GetAuthSessionTicket(buffer, buffer.Length, out var size, ref identity);
+        _ticket = SteamUser.GetAuthSessionTicket(buffer, buffer.Length, out var size, ref identity);
         
         Array.Resize(ref buffer, (int) size);
 

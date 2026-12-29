@@ -205,6 +205,8 @@ namespace CompCube.Networking
             await _client.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "Normal Closure", CancellationToken.None);
             _cancellationTokenSource.Cancel();
             _client.Dispose();
+            
+            _userAuthenticationService.CancelTicket();
         }
 
         public async Task DisconnectAsync()
