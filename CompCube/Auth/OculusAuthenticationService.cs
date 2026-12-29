@@ -17,8 +17,6 @@ public class OculusAuthenticationService : IUserAuthenticationService
         var tokenProvider = new PlatformAuthenticationTokenProvider(_platformUserModel, userInfo);
 
         var sessionToken = (await tokenProvider.GetXPlatformAccessToken(CancellationToken.None)).token;
-        
-        _siraLog.Info(sessionToken);
 
         var ticket = Encoding.UTF8.GetBytes(sessionToken);
 
